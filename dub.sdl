@@ -5,21 +5,38 @@ copyright "The SQLite library, as well as this package are in the public domain"
 targetType "library"
 extraDependecyFiles "sqlite3.c"
 
-# Build with MSVC on Windows
-preBuildCommands "cl /nologo /Ox /MT /c ${SQLITE3D_PACKAGE_DIR}/sqlite3.c /Fo:sqlite3-${ARCH}.obj" platform="windows"
-sourceFiles "sqlite3-${ARCH}.obj" platform="windows"
-libs "kernel32" platform="windows"
+configuration "library-windows" {
+	platforms "windows"	
+	# Build with MSVC on Windows
+	preBuildCommands "cl /nologo /Ox /MT /c ${SQLITE3D_PACKAGE_DIR}/sqlite3.c /Fo:sqlite3-${ARCH}.obj"
+	sourceFiles "sqlite3-${ARCH}.obj"
+	libs "kernel32"
+}
 
-# Use Clang on all other systems
-# Linux
-preBuildCommands "clang -c ${SQLITE3D_PACKAGE_DIR}/sqlite3.c --target=i386-linux-gnu -fPIC -o sqlite3-${PLATFORM}-${ARCH}.o" platform="linux-x86"
-preBuildCommands "clang -c ${SQLITE3D_PACKAGE_DIR}/sqlite3.c --target=x86_64-linux-gnu -fPIC -o sqlite3-${PLATFORM}-${ARCH}.o" platform="linux-x86_64"
-preBuildCommands "clang -c ${SQLITE3D_PACKAGE_DIR}/sqlite3.c --target=arm64-linux-gnu -fPIC -o sqlite3-${PLATFORM}-${ARCH}.o" platform="linux-aarch64"
-# macOS
-preBuildCommands "xcrun clang -isysroot \"`xcrun --show-sdk-path`\" -c \"${SQLITE3D_PACKAGE_DIR}/sqlite3.c\" --target=x86_64-apple-darwin -fPIC -o sqlite3-${PLATFORM}-${ARCH}.o" platform="osx-x86_64"
-preBuildCommands "xcrun clang -isysroot \"`xcrun --show-sdk-path`\" -c \"${SQLITE3D_PACKAGE_DIR}/sqlite3.c\" --target=arm64-apple-darwin -fPIC -o sqlite3-${PLATFORM}-${ARCH}.o" platform="osx-aarch64"
-# iOS
-preBuildCommands "xcrun clang -isysroot \"`xcrun --show-sdk-path --sdk iphonesimulator`\" -c \"${SQLITE3D_PACKAGE_DIR}/sqlite3.c\" --target=x86_64-apple-ios-simulator -fPIC -o sqlite3-${PLATFORM}-${ARCH}.o" platform="ios-x86_64"
-preBuildCommands "xcrun clang -isysroot \"`xcrun --show-sdk-path --sdk iphoneos`\" -c \"${SQLITE3D_PACKAGE_DIR}/sqlite3.c\" --target=arm64-apple-ios -fPIC -o sqlite3-${PLATFORM}-${ARCH}.o" platform="ios-aarch64"
+configuration "library-android" {
+	platforms "android"	
+	sourceFiles "sqlite3-${PLATFORM}-${ARCH}.o"
+	preBuildCommands "${CC} -c ${SQLITE3D_PACKAGE_DIR}/sqlite3.c --target=aarch64-linux-android -fPIC -o sqlite3-${PLATFORM}-${ARCH}.o" platform="aarch64"
+}
 
-sourceFiles "sqlite3-${PLATFORM}-${ARCH}.o" platform="posix"
+configuration "library-linux" {
+	platforms "linux"	
+	preBuildCommands "clang -c ${SQLITE3D_PACKAGE_DIR}/sqlite3.c --target=i386-linux-gnu -fPIC -o sqlite3-${PLATFORM}-${ARCH}.o" platform="x86"
+	preBuildCommands "clang -c ${SQLITE3D_PACKAGE_DIR}/sqlite3.c --target=x86_64-linux-gnu -fPIC -o sqlite3-${PLATFORM}-${ARCH}.o" platform="x86_64"
+	preBuildCommands "clang -c ${SQLITE3D_PACKAGE_DIR}/sqlite3.c --target=arm64-linux-gnu -fPIC -o sqlite3-${PLATFORM}-${ARCH}.o" platform="aarch64"
+	sourceFiles "sqlite3-${PLATFORM}-${ARCH}.o"
+}
+
+configuration "library-ios" {
+	platforms "ios"	
+	preBuildCommands "xcrun clang -isysroot \"`xcrun --show-sdk-path --sdk iphonesimulator`\" -c \"${SQLITE3D_PACKAGE_DIR}/sqlite3.c\" --target=x86_64-apple-ios-simulator -fPIC -o sqlite3-${PLATFORM}-${ARCH}.o" platform="x86_64"
+	preBuildCommands "xcrun clang -isysroot \"`xcrun --show-sdk-path --sdk iphoneos`\" -c \"${SQLITE3D_PACKAGE_DIR}/sqlite3.c\" --target=arm64-apple-ios -fPIC -o sqlite3-${PLATFORM}-${ARCH}.o" platform="aarch64"
+	sourceFiles "sqlite3-${PLATFORM}-${ARCH}.o"
+}
+
+configuration "library-macos" {
+	platforms "osx"	
+	preBuildCommands "xcrun clang -isysroot \"`xcrun --show-sdk-path`\" -c \"${SQLITE3D_PACKAGE_DIR}/sqlite3.c\" --target=x86_64-apple-darwin -fPIC -o sqlite3-${PLATFORM}-${ARCH}.o" platform="x86_64"
+	preBuildCommands "xcrun clang -isysroot \"`xcrun --show-sdk-path`\" -c \"${SQLITE3D_PACKAGE_DIR}/sqlite3.c\" --target=arm64-apple-darwin -fPIC -o sqlite3-${PLATFORM}-${ARCH}.o" platform="aarch64"
+	sourceFiles "sqlite3-${PLATFORM}-${ARCH}.o"
+}
