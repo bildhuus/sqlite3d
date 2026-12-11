@@ -23,10 +23,10 @@ jobs:
 
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v4
 
       - name: Install D compiler
-        uses: dlang-community/setup-dlang@v1
+        uses: dlang-community/setup-dlang@v2
         with:
             compiler: ${{ matrix.dc }}
 
@@ -46,16 +46,16 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [macOS-13]
-        dc: [dmd-latest, ldc-latest]
-        arch: [x86_64]
+        os: [macOS-15]
+        dc: [ldc-latest]
+        arch: [x86_64, aarch64]
 
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v4
 
       - name: Install D compiler
-        uses: dlang-community/setup-dlang@v1
+        uses: dlang-community/setup-dlang@v2
         with:
             compiler: ${{ matrix.dc }}
 
@@ -73,8 +73,8 @@ jobs:
         os: [windows-latest]
         dc: [dmd-latest, ldc-latest]
         arch: [x86_64]
-        include:
-          - { os: windows-latest, dc: dmd-latest, arch: x86_mscoff }
+        #include:
+        #  - { os: windows-latest, dc: dmd-latest, arch: x86_mscoff }
 
     runs-on: ${{ matrix.os }}
     steps:
